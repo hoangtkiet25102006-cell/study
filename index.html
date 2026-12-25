@@ -17,6 +17,10 @@ section{display:none}section.on{display:block}
 .item button:hover,.back:hover,.item button:focus-visible,.back:focus-visible{background:#ffe766;color:#172554;border-color:#172554}
 .back{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10;box-shadow:0 3px 10px #0005;border-color:var(--ink)}
 article{padding-bottom:64px}
+button{transition:transform .15s ease}
+button:hover,button:focus-visible{transform:scale(1.08)}
+button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style></head><body><main>
 <h1>Ôn IELTS 6.0</h1>
 <nav id="nav"></nav>
@@ -151,8 +155,16 @@ x.querySelector('.rst').onclick=()=>{x.querySelectorAll('.q input,.q select').fo
 s.append(x)});
 s.prepend(list)}
 const S=window.speechSynthesis;
+// Chọn giọng nữ và giọng nam tiếng Anh theo tên giọng có trên thiết bị
+function voices(){const en=S.getVoices().filter(v=>/^en/i.test(v.lang));en.sort((a,b)=>/GB/.test(b.lang)-/GB/.test(a.lang));
+const nu=en.find(v=>/female|zira|hazel|susan|samantha|karen|moira|tessa|serena|kate|libby|sonia|jenny|aria|google us english/i.test(v.name));
+const nam=en.find(v=>/\bmale|david|mark|george|daniel|ryan|guy\b|alex|arthur|thomas|james/i.test(v.name));return[nu,nam]}
+if(window.speechSynthesis)speechSynthesis.getVoices();
 function player(n,lines){
-$('play'+n).onclick=()=>{if(!S){alert('Trình duyệt này không hỗ trợ giọng đọc.');return}S.cancel();S.resume();lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=+$('rate').value;u.pitch=i%2?1.2:.9;S.speak(u)})};
+$('play'+n).onclick=()=>{if(!S){alert('Trình duyệt này không hỗ trợ giọng đọc.');return}S.cancel();S.resume();
+const [nu,nam]=voices();lines.forEach((t,i)=>{const male=n!==4&&i%2==1,v=male?nam:nu,u=new SpeechSynthesisUtterance(t);
+u.lang='en-GB';if(v){u.voice=v;u.lang=v.lang}u.rate=+$('rate').value;
+u.pitch=male?(nu&&nam?0.9:0.6):1.5;S.speak(u)})};
 $('pause'+n).onclick=()=>{if(S)S.paused?S.resume():S.pause()};
 $('stop'+n).onclick=()=>S&&S.cancel()}
 player('',talk);player(2,talk2);player(3,talk3);player(4,talk4);
